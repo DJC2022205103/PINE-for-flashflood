@@ -1,0 +1,158 @@
+QWidget {
+    background: #f4f7fb;
+    color: #102033;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei";
+    font-size: 13px;
+}
+
+QMainWindow {
+    background: #eef3f8;
+}
+
+#TitleLabel {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0b5cab;
+}
+
+#HeaderBar {
+    background: transparent;
+}
+
+#LanguageLabel {
+    color: #536a80;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+QComboBox#LanguageSelector {
+    min-width: 122px;
+    padding: 7px 30px 7px 12px;
+    border: 1px solid #b8c8d8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #16324f;
+    font-weight: 600;
+}
+
+QComboBox#LanguageSelector:hover,
+QComboBox#LanguageSelector:focus {
+    border-color: #0b5cab;
+}
+
+QFrame#SectionFrame,
+QFrame#HeatmapViewer {
+    background: white;
+    border: 1px solid #d7e0ea;
+    border-radius: 10px;
+}
+
+#SectionTitle,
+#HeatmapTitle {
+    font-size: 15px;
+    font-weight: 700;
+    color: #16324f;
+}
+
+QPushButton {
+    background: #0b5cab;
+    color: white;
+    border: 1px solid #0b5cab;
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+
+QPushButton:hover {
+    background: #1872ca;
+    border-color: #1872ca;
+}
+
+QPushButton:pressed {
+    background: #084887;
+    border-color: #084887;
+    padding-top: 9px;
+    padding-bottom: 7px;
+}
+
+QPushButton:checked {
+    background: #d97706;
+    border-color: #d97706;
+}
+
+QPushButton:disabled {
+    background: #9db5cf;
+    color: #eef4fb;
+    border-color: #9db5cf;
+}
+
+QPushButton#SecondaryButton {
+    background: #ffffff;
+    color: #174a75;
+    border-color: #aebfd0;
+}
+
+QPushButton#SecondaryButton:hover {
+    background: #edf5fc;
+    color: #0b5cab;
+    border-color: #6f9fc9;
+}
+
+QPushButton#DangerButton {
+    background: #b94a48;
+    border-color: #b94a48;
+}
+
+QPushButton#DangerButton:hover {
+    background: #cf5b58;
+    border-color: #cf5b58;
+}
+
+QPushButton#DangerButton:disabled {
+    background: #d8b7b6;
+    border-color: #d8b7b6;
+}
+
+QLineEdit,
+QComboBox,
+QSpinBox,
+QDoubleSpinBox,
+QDateTimeEdit {
+    background: white;
+    border: 1px solid #c5d2df;
+    border-radius: 6px;
+    padding: 6px 8px;
+}
+
+QLineEdit:disabled,
+QComboBox:disabled,
+QSpinBox:disabled,
+QDoubleSpinBox:disabled,
+QDateTimeEdit:disabled {
+    background: #e6ebf1;
+    color: #7a8794;
+    border-color: #d4dce6;
+}
+
+QCheckBox {
+    spacing: 8px;
+}
+
+QProgressBar {
+    background: #e3ebf4;
+    border: 1px solid #c8d4e0;
+    border-radius: 6px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background: #0b5cab;
+    border-radius: 5px;
+}
+
+QTextEdit {
+    background: #0f1720;
+    color: #d9e7f5;
+    border: 1px solid #203245;
+    border-radius: 10px;
+}
+

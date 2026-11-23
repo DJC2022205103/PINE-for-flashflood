@@ -1,0 +1,77 @@
+{
+  "schema": "flash_flood_grid_meta_v1",
+  "source": "NASA SRTM 1 arc-second v3 elevation; archived vegetation and soil layers",
+  "projected_crs": "EPSG:32649",
+  "geographic_crs": "EPSG:4326",
+  "central_meridian": 111.0,
+  "linear_unit": "m",
+  "width": 1000,
+  "height": 1000,
+  "pixel_size_x": 30.0,
+  "pixel_size_y": 30.0,
+  "transform": [
+    30.0,
+    0.0,
+    700473.0068081454,
+    0.0,
+    -30.0,
+    3508125.1867331793
+  ],
+  "transform_convention": "x = a*(col+0.5) + b*(row+0.5) + c; y = d*(col+0.5) + e*(row+0.5) + f",
+  "bounds_projected": {
+    "west": 700473.0068081454,
+    "south": 3478125.1867331793,
+    "east": 730473.0068081454,
+    "north": 3508125.1867331793
+  },
+  "center": {
+    "lon": 113.27,
+    "lat": 31.553,
+    "x": 715473.0068081454,
+    "y": 3493125.1867331793
+  },
+  "basin_name": "example",
+  "coordinate_mode": "center",
+  "window_alignment": "center",
+  "input_lon": 113.27,
+  "input_lat": 31.553,
+  "static_data_npy": "static_data.npy",
+  "static_data_dtype": "float16",
+  "static_channel_names": [
+    "dem_norm",
+    "lai_norm",
+    "sand_norm",
+    "clay_norm",
+    "som_norm",
+    "slope_rad_norm",
+    "flow_acc_log_norm",
+    "sin_aspect_norm",
+    "cos_aspect_norm",
+    "streams_mask",
+    "hand_norm",
+    "dist_to_stream_norm",
+    "twi_norm"
+  ],
+  "model_dem": {
+    "method": "myfill_then_whitebox_v1",
+    "sha256_fp32": "3efcdd20eeda512547ae46e63826ad46b5b1d20c30dde8708a8b51c45abf7557"
+  },
+  "dem_depression_filling": {
+    "custom_4_neighbor": true,
+    "whitebox_fill_depressions": true,
+    "applied_steps": [
+      "custom_4_neighbor_priority_queue_fill",
+      "whitebox_fill_depressions"
+    ]
+  },
+  "flow_threshold_cells": 50000,
+  "rainfall": {
+    "file": "rainfall.npy",
+    "source": "Synthetic demonstration only; not an observed event",
+    "method": "moving_storm_v1",
+    "hourly_frames": 24,
+    "time_axis": "Relative simulation hours 1 to 24; no calendar date",
+    "generator": "tools/generate_example_rain.py",
+    "storage": "float16; log1p(mm)/log1p(250)"
+  }
+}

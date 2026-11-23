@@ -1,0 +1,12 @@
+# Runtime dependencies for the desktop application and supported CLI tools.
+requests==2.32.5
+affine==2.4.0
+matplotlib==3.9.4
+pyinstaller==6.20.0
+numpy==2.0.2
+onnxruntime-gpu==1.19.2
+Pillow==10.3.0
+PyQt5==5.15.10
+pyproj==3.6.1
+rasterio==1.4.3
+whitebox==2.3.6
