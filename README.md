@@ -2,9 +2,9 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-PINE is a Windows desktop application for predicting hourly flood depth and velocity from terrain and rainfall using a local hydrologic–hydrodynamic surrogate model. The interface supports English and Chinese.
+PINE predicts hourly flash flood depth and flow velocity on Windows. Its pretrained hydrologic–hydrodynamic surrogate supports **zero-shot prediction**: it can simulate previously unseen rainfall patterns and land-surface conditions without retraining. At inference time, PINE runs **hundreds of times faster** than the reference hydrologic–hydrodynamic model. The speedup depends on hardware and workload and does not include data downloads or terrain preparation.
 
-The source distribution includes one model, `models/final.onnx`, and one [ready-to-run example](data/examples/example/). It does not include a prebuilt EXE, runtime libraries or a geographic database.
+**Ready out of the box after setup.** The source distribution includes the trained model (`models/final.onnx`) and a [ready-to-run example](data/examples/example/). Once the dependencies are installed, you can run your first forecast offline without training a model or downloading terrain and rainfall. No prebuilt EXE, runtime libraries or geographic database are bundled.
 
 **License:** The original PINE application code, tests and build scripts use [GPL-3.0-only](LICENSE). You may download the included model and use it with PINE for predictions, including on your own inputs. The model and example are not GPL-licensed; see [licensing scope](LICENSE-SCOPE.md).
 
