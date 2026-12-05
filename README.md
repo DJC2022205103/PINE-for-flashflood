@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**[Watch the PINE video tutorial on Bilibili](https://www.bilibili.com/video/BV1m9kYzYEe6/)**
+**PINE video tutorial on Bilibili** · [P1 – Chinese original](https://www.bilibili.com/video/BV1m9kYzYEe6/?p=1) · [P2 – English dub](https://www.bilibili.com/video/BV1m9kYzYEe6/?p=2)
 
 PINE predicts hourly flash flood depth and flow velocity on Windows. Its pretrained hydrologic–hydrodynamic surrogate supports **zero-shot prediction**: it can simulate previously unseen rainfall patterns and land-surface conditions without retraining. At inference time, PINE runs **hundreds of times faster** than the reference hydrologic–hydrodynamic model. The speedup depends on hardware and workload and does not include data downloads or terrain preparation.
 

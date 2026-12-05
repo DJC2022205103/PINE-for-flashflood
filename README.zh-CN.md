@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-**[在哔哩哔哩观看 PINE 使用教程](https://www.bilibili.com/video/BV1m9kYzYEe6/)**
+**PINE 使用教程（哔哩哔哩）** · [P1 中文原声](https://www.bilibili.com/video/BV1m9kYzYEe6/?p=1) · [P2 英文配音](https://www.bilibili.com/video/BV1m9kYzYEe6/?p=2)
 
 PINE 是一款 Windows 桌面软件，用于预测山洪逐小时的水深和流速。预训练的水文水动力代理模型支持**零样本泛化**：面对训练中未见过的降雨过程和下垫面条件，无需重新训练即可预测。**推理速度可达参考水文水动力模型的数百倍**；具体加速比取决于硬件和计算任务，不包括下载数据或准备地形的时间。
 
