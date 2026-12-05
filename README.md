@@ -2,6 +2,8 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+**[Watch the PINE video tutorial on Bilibili](https://www.bilibili.com/video/BV1m9kYzYEe6/)**
+
 PINE predicts hourly flash flood depth and flow velocity on Windows. Its pretrained hydrologic–hydrodynamic surrogate supports **zero-shot prediction**: it can simulate previously unseen rainfall patterns and land-surface conditions without retraining. At inference time, PINE runs **hundreds of times faster** than the reference hydrologic–hydrodynamic model. The speedup depends on hardware and workload and does not include data downloads or terrain preparation.
 
 **Ready out of the box after setup.** The source distribution includes the trained model (`models/final.onnx`) and a [ready-to-run example](data/examples/example/). Once the dependencies are installed, you can run your first forecast offline without training a model or downloading terrain and rainfall. No prebuilt EXE, runtime libraries or geographic database are bundled.
