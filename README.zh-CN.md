@@ -109,7 +109,7 @@ Get-Content .\logs\app.log -Encoding UTF8 -Tail 40 -Wait
 
 **植被与土壤。** 使用 [MODIS LAI][lai] 和 OpenLandMap 的[砂粒][sand]、[黏粒][clay]与[有机碳][carbon]产品。植被采用固定参考期，不是实时观测。来源和缺测处理记录于 `grid_meta.json`；海洋、冰盖或覆盖不足的区域可能无法生成数据。
 
-**全球逐小时降雨。** 历史数据采用 [Open-Meteo / ERA5][archive]，近期采用 [Open-Meteo][recent]，预报采用 [MET Norway][met]（CC BY 4.0）。该来源将单点序列均匀铺满窗口，可能低估局地暴雨。请遵守各来源的署名要求和[服务条款][terms]。
+**全球逐小时降雨。** 历史时段读取流域覆盖的 [ERA5 0.25° 格点][archive]，将每个模型像元匹配到最近的原始格点。近期的 [Open-Meteo][recent] 和未来的 [MET Norway][met]（CC BY 4.0）按最多 5 × 5 个子区域分别取数。点击“查看降雨分布”可查看每小时雨量和全时段累计雨量。30 米显示网格沿用气象来源的空间信息；无雨或原始雨量相同的区域会显示同色。请遵守各来源的署名要求和[服务条款][terms]。
 
 **美国历史格点降雨。** 通过 [Iowa Environmental Mesonet][iem] 获取 NOAA Stage IV，可为美国本土连续区域提供具有空间差异的逐小时降水。将约 4 公里的网格映射到 30 米不会增加实际降雨细节。每小时来源见 `rainfall_online_report.json`。预测结果用于分析，不代替官方预警。
 

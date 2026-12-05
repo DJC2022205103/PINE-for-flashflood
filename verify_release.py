@@ -88,15 +88,16 @@ def verify(input_folder, report):
             window.close()
             Path(report).write_text(json.dumps(data,indent=2),encoding="utf8")
             return 0
-        if input_folder in ("rain-window","rain-history","rain-recent"):
+        if input_folder in ("rain-window","rain-history","rain-recent","rain-henan"):
             from PyQt5.QtCore import QDateTime, Qt
             from tempfile import TemporaryDirectory
             from core.rainfall_prepare import online_rainfall
             window.prepare_rain_method_combo.setCurrentIndex(1)
             now = datetime.now(timezone.utc).replace(minute=0,second=0,microsecond=0)
             start = {"rain-window": now+timedelta(hours=2),"rain-history": datetime(2023,7,9,12,tzinfo=timezone.utc),
-                     "rain-recent": now-timedelta(hours=2)}[input_folder]
-            count = 24 if input_folder == "rain-history" else 3
+                     "rain-recent": now-timedelta(hours=2), "rain-henan": datetime(2026,11,16,10,tzinfo=timezone.utc)}[input_folder]
+            count = 24 if input_folder in ("rain-history", "rain-henan") else 3
+            lon, lat = (112.0, 34.0) if input_folder == "rain-henan" else (-74.101011, 41.374175)
             window.rain_start.setDateTime(QDateTime.fromSecsSinceEpoch(int(start.timestamp()),Qt.UTC))
             window.rain_end.setDateTime(window.rain_start.dateTime().addSecs(count*3600))
             assert window.rain_start.isEnabled() and window.rain_end.isEnabled()
@@ -106,18 +107,40 @@ def verify(input_folder, report):
             assert steps == count
             with TemporaryDirectory() as tmp:
                 receive,check = capture_progress(count)
-                online = online_rainfall("release-test", -74.101011, 41.374175, start, end, "fp16", Path(tmp),progress=receive)
+                online = online_rainfall("release-test", lon, lat, start, end, "fp16", Path(tmp), progress=receive)
                 check()
                 rain = np.load(online["rainfall_mm_path"])
                 meta = json.loads(Path(online["report_path"]).read_text(encoding="utf8"))
                 assert rain.shape == (count,1000,1000) and np.isfinite(rain).all() and rain.min() >= 0
                 assert meta["hour_start_utc"] == [(start + timedelta(hours=i)).isoformat() for i in range(count)]
                 assert meta["end_exclusive_utc"] == end.isoformat()
-                np.testing.assert_allclose(rain[:,0,0],meta["rainfall_values_mm"])
-                if input_folder == "rain-history":
-                    assert rain.max() > 0 and meta["segments"][0]["kind"] == "reanalysis"
-                data.update(ok=True,shape=list(rain.shape),source=meta["source"],hours=meta["hour_start_utc"],
-                            total_mm=sum(meta["rainfall_values_mm"]), peak_mm=max(meta["rainfall_values_mm"]))
+                hourly_means = rain.mean(axis=(1, 2), dtype=np.float64)
+                np.testing.assert_allclose(hourly_means, meta["hourly_window_mean_mm"])
+                total = rain.sum(axis=0, dtype=np.float64)
+                if input_folder in ("rain-history", "rain-henan"):
+                    assert np.ptp(total) > 0 and meta["segments"][0]["kind"] == "reanalysis"
+                normalized = np.load(online["rainfall_path"], mmap_mode="r")
+                from core.rainfall_prepare import normalize_rainfall
+                for original, saved in zip(rain, normalized):
+                    np.testing.assert_array_equal(normalize_rainfall(original).astype(np.float16), saved)
+                del normalized, saved
+                if input_folder == "rain-henan":
+                    from ui.rainfall_preview import RainfallPreview
+                    preview = RainfallPreview(Path(online["output_dir"]), window)
+                    try:
+                        preview.step.setValue(2)
+                        np.testing.assert_array_equal(preview.map._last_array, rain[1])
+                        preview.mode.setCurrentIndex(1)
+                        np.testing.assert_allclose(preview.map._last_array, total, rtol=2e-6)
+                        data["rainfall_preview_verified"] = True
+                    finally:
+                        preview.close()
+                        del preview.rain
+                        preview.deleteLater()
+                data.update(ok=True, shape=list(rain.shape), source=meta["source"], hours=meta["hour_start_utc"],
+                            total_mm=float(total.mean()), peak_mm=float(rain.max()),
+                            total_range_mm=[float(total.min()), float(total.max())],
+                            spatially_varying_hours=int(np.count_nonzero(rain.max(axis=(1,2)) > rain.min(axis=(1,2)))))
             Path(report).write_text(json.dumps(data,indent=2),encoding="utf8")
             return 0
         from services.static_generation import build_wbt
@@ -132,11 +155,6 @@ def verify(input_folder, report):
             basin = "pine_test_" + uuid4().hex[:10]
             start = perf_counter()
             now = datetime.now(timezone.utc).replace(minute=0,second=0,microsecond=0)
-            online = online_rainfall(basin,float(lon),float(lat),now,now+timedelta(hours=24),"fp16")
-            data["timings_s"]["online_rain_24h"] = round(perf_counter()-start,2)
-            rain = np.load(online["rainfall_mm_path"], mmap_mode="r")
-            assert rain.shape == (24,1000,1000) and np.isfinite(rain).all() and rain.min() >= 0
-            del rain
             start, events = perf_counter(), []
             def tick(pct, label):
                 events.append(pct)
@@ -169,6 +187,12 @@ def verify(input_folder, report):
             static = np.load(loc["static_path"], mmap_mode="r")
             assert static.shape[-2:] == (1000,1000) and np.isfinite(static).all()
             del static
+            start = perf_counter()
+            online = online_rainfall(basin,float(lon),float(lat),now,now+timedelta(hours=24),"fp16")
+            data["timings_s"]["online_rain_24h"] = round(perf_counter()-start,2)
+            rain = np.load(online["rainfall_mm_path"], mmap_mode="r")
+            assert rain.shape == (24,1000,1000) and np.isfinite(rain).all() and rain.min() >= 0
+            del rain
             prepare_rainfall_from_list(basin,"10","fp16")
             input_folder = loc["output_dir"]
         result = window.controller.run_forecast(Path(input_folder),forecast_steps=1,model_name="final.onnx",overwrite_output=False)

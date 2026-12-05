@@ -639,12 +639,19 @@ def _build_outlet_target_profile_and_overlay(gs, lon, lat, window_alignment, crs
     return target_profile, overlay
 
 
+def build_centered_profile(lon, lat):
+    from services.pine_online import local_crs
+
+    crs = local_crs(lon, lat)
+    x, y = _project_lonlat(lon, lat, crs)
+    return _build_target_profile_from_projected(x, y, DEFAULT_WIDTH, DEFAULT_HEIGHT, GRID_CELL_SIZE_M, crs)
+
+
 def _build_target_profile_for_mode(gs, lon, lat, coordinate_mode, window_alignment, dem_source, report):
     from services.pine_online import local_crs
-    crs = local_crs(lon, lat)
+
     if coordinate_mode == COORDINATE_MODE_CENTER:
-        x, y = _project_lonlat(lon, lat, crs)
-        profile = _build_target_profile_from_projected(x, y, DEFAULT_WIDTH, DEFAULT_HEIGHT, GRID_CELL_SIZE_M, crs)
+        profile = build_centered_profile(lon, lat)
         return profile, {
             "coordinate_mode": COORDINATE_MODE_CENTER,
             "input_point": {
@@ -655,7 +662,7 @@ def _build_target_profile_for_mode(gs, lon, lat, coordinate_mode, window_alignme
                 "y": float(profile["_center_y"]),
             },
         }
-    return _build_outlet_target_profile_and_overlay(gs, lon, lat, window_alignment, crs, dem_source, report)
+    return _build_outlet_target_profile_and_overlay(gs, lon, lat, window_alignment, local_crs(lon, lat), dem_source, report)
 
 
 def build_static_dataset_for_lonlat(

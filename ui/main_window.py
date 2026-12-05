@@ -20,6 +20,7 @@ from PyQt5.QtWidgets import (
 
 from app_info import WINDOW_TITLE
 from app_runtime.paths import (
+    EXAMPLES_DIR,
     ICON_PATH,
     TEMP_DIR,
 )
@@ -463,11 +464,11 @@ class MainWindow(
 
         self.prepare_rain_method_combo = QComboBox()
         self.prepare_rain_method_combo.addItem("时段降雨量序列", "list")
-        self.prepare_rain_method_combo.addItem("ERA5 / Open-Meteo / MET Norway", "online")
+        self.prepare_rain_method_combo.addItem("全球格点降雨（ERA5 / Open-Meteo / MET Norway）", "online")
         self.prepare_rain_method_combo.addItem("NOAA Stage IV（美国历史格点）", "stage4")
         self.prepare_rain_method_combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.prepare_rain_method_combo.setMinimumContentsLength(16)
-        self.prepare_rain_method_combo.view().setMinimumWidth(self.prepare_rain_method_combo.fontMetrics().horizontalAdvance("ERA5 / Open-Meteo / MET Norway") + 36)
+        self.prepare_rain_method_combo.view().setMinimumWidth(self.prepare_rain_method_combo.fontMetrics().horizontalAdvance("Global gridded rainfall (ERA5 / Open-Meteo / MET Norway)") + 36)
         self.static_source = QComboBox()
         from services.dem_sources import SOURCES
         for key, label in SOURCES.items():
@@ -478,6 +479,9 @@ class MainWindow(
         self.prepare_rain_list_edit.setPlaceholderText("输入逐小时雨量，支持空格、逗号或分号分隔")
         self.prepare_rain_btn = QPushButton("生成降雨数据")
         self.prepare_rain_btn.clicked.connect(self.prepare_rainfall_dataset)
+        self.preview_rain_btn = QPushButton("查看降雨分布")
+        self.preview_rain_btn.setObjectName("SecondaryButton")
+        self.preview_rain_btn.clicked.connect(self.open_rainfall_preview)
         self.rain_params_stack = QStackedWidget()
         self.rain_params_stack.addWidget(self._build_rain_list_page())
         self.rain_params_stack.addWidget(self._build_forecast_time_page())
@@ -522,11 +526,35 @@ class MainWindow(
         rain_action_layout.addWidget(self.rain_params_stack, 1)
         rain_action_layout.addWidget(self.prepare_rain_btn, 0, Qt.AlignBottom)
         form.addLayout(rain_action_layout, 6, 0, 1, 9)
+        form.addWidget(self.preview_rain_btn, 7, 0, 1, 9, Qt.AlignRight)
 
         frame.set_content_layout(form)
         self._update_coordinate_mode_labels()
         self._update_rain_prepare_mode()
         return frame
+
+    def open_rainfall_preview(self) -> None:
+        from pathlib import Path
+        from core.static_prepare import sanitize_basin_name
+        from ui.rainfall_preview import RainfallPreview
+
+        name = self.prepare_basin_name_edit.text().strip()
+        try:
+            if name:
+                folder = EXAMPLES_DIR / sanitize_basin_name(name)
+            else:
+                selected = QFileDialog.getExistingDirectory(self, "选择输入文件夹", str(EXAMPLES_DIR))
+                if not selected:
+                    return
+                folder = Path(selected)
+            dialog = RainfallPreview(folder, self)
+            try:
+                dialog.exec_()
+            finally:
+                dialog.setParent(None)
+                dialog.deleteLater()
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "降雨空间分布", str(exc))
 
     def _build_forecast_time_page(self) -> QWidget:
         page = QWidget()
@@ -679,6 +707,7 @@ class MainWindow(
         self.manage_static_btn.setEnabled(not busy)
         self.prepare_rain_method_combo.setEnabled(not busy)
         self.prepare_rain_btn.setEnabled(not busy)
+        self.preview_rain_btn.setEnabled(not busy)
         self.rain_params_stack.setEnabled(not busy)
         if busy:
             self.prepare_rain_list_edit.setEnabled(False)

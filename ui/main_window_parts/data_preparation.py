@@ -224,6 +224,7 @@ class DataPreparationMixin:
             mode = self.prepare_rain_method_combo.currentData()
             precision = self._selected_prepare_precision()
             rainfall_text = self.prepare_rain_list_edit.text()
+            coordinate_mode = self._selected_coordinate_mode()
             if mode in ("online", "stage4"):
                 start = self.rain_start.dateTime().toUTC().toPyDateTime().replace(tzinfo=timezone.utc)
                 end = self.rain_end.dateTime().toUTC().toPyDateTime().replace(tzinfo=timezone.utc)
@@ -243,7 +244,8 @@ class DataPreparationMixin:
                     progress=progress,
                 )
             from core.rainfall_prepare import online_rainfall
-            return online_rainfall(basin_name, lon, lat, start, end, precision, progress=progress)
+            return online_rainfall(basin_name, lon, lat, start, end, precision, progress=progress,
+                                  coordinate_mode=coordinate_mode)
 
         def on_success(result: dict) -> None:
             self.log_view.append_line(f"已生成降雨数据：{result['rainfall_path']}")

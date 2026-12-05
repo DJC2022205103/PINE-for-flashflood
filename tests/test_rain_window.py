@@ -1,10 +1,7 @@
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
-from core.rainfall_prepare import online_rainfall
 from services import pine_weather as weather
 
 H, UTC = timedelta(hours=1), timezone.utc
@@ -51,19 +48,12 @@ class RainWindowTest(TestCase):
         self.assertEqual(vals,[1]+[2]*int((now-cutoff)/H)+[3])
         self.assertEqual([s["kind"] for s in meta["segments"]],["reanalysis","recent_model_not_observations","forecast"])
 
-    def test_null_and_missing_hours_leave_existing_files_untouched(self):
+    def test_point_series_rejects_null_missing_negative_and_nonfinite_hours(self):
         start = datetime(2023,7,9,12,tzinfo=UTC)
-        with TemporaryDirectory() as tmp:
-            case=Path(tmp)/"US"
-            case.mkdir()
-            path=case/"rainfall.npy"
-            path.write_bytes(b"previous")
-            for amounts in ([0,None],[1],[-1,0],[float("nan"),2]):
-                with patch.object(weather,"get",return_value=response(archive_blob(start+H,amounts))):
-                    with self.assertRaisesRegex(ValueError,"缺少逐小时"):
-                        online_rainfall("US",-74,41,start,start+2*H,"fp16",Path(tmp))
-                self.assertEqual(path.read_bytes(),b"previous")
-                self.assertEqual(list(case.iterdir()),[path])
+        for amounts in ([0,None],[1],[-1,0],[float("nan"),2]):
+            with patch.object(weather, "get", return_value=response(archive_blob(start+H, amounts))):
+                with self.assertRaisesRegex(ValueError, "缺少逐小时"):
+                    weather.hourly(-74,41,start,start+2*H)
 
     def test_both_endpoints_must_be_valid(self):
         start = datetime(2023,7,9,tzinfo=UTC)

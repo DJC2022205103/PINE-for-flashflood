@@ -114,7 +114,7 @@ Get-Content .\logs\app.log -Encoding UTF8 -Tail 40 -Wait
 
 **Vegetation and soil.** PINE uses [MODIS LAI][lai] and OpenLandMap [sand][sand], [clay][clay] and [organic carbon][carbon]. Vegetation comes from a fixed reference period, not live observations. Sources and gap handling are recorded in `grid_meta.json`. The workflow can fail over ocean, ice or other areas with insufficient coverage.
 
-**Global hourly rainfall.** Historical data use [Open-Meteo / ERA5][archive], recent data use [Open-Meteo][recent], and forecasts use [MET Norway][met] (CC BY 4.0). This option applies a single point series uniformly across the window. It can underestimate local downpours. Check attribution requirements and [service terms][terms].
+**Global hourly rainfall.** For historical hours each basin pixel uses the nearest [ERA5 0.25° grid point][archive]. Recent [Open-Meteo][recent] and future [MET Norway][met] (CC BY 4.0) requests sample the centres of up to 5 × 5 subwindows. Select **View rainfall map** to inspect individual hours or the total. The 30 m display grid retains the spatial detail available from the weather source. Dry areas and equal source values appear uniform. Check attribution requirements and [service terms][terms].
 
 **US historical gridded rainfall.** NOAA Stage IV, retrieved from the [Iowa Environmental Mesonet][iem], supplies spatially varying hourly precipitation for the contiguous US. Mapping the roughly 4 km source grid to 30 m does not create finer rainfall detail. Per-hour sources are recorded in `rainfall_online_report.json`. Forecast outputs are for analysis, not official warnings.
 
